@@ -1,0 +1,18 @@
+{
+  "file": "lb_04_shipdensity.png",
+  "projection": "dashboard Robinson (raw units, y up)",
+  "extent": {
+    "xmin": 1.0154,
+    "xmax": 2.8111,
+    "ymin": -0.6145,
+    "ymax": 1.2236
+  },
+  "width": 972,
+  "height": 995,
+  "scale": "linear, capped",
+  "cap_value": 4548253576.1,
+  "cap_quantile": 0.99,
+  "ramp": ["#ececec", "#99cb92", "#376882", "#1d3956", "#33163a"],
+  "unit": "vessel-hours per cell (sum)",
+  "source": "World Bank global ship density, aggregated (sum)"
+}

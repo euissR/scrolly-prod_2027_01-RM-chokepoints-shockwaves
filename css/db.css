@@ -1,0 +1,1246 @@
+/* db.css: chokepoints dashboard (EUISS)
+   Every selector starts with .db- (or sits under .db-root) so nothing leaks into the Drupal theme
+   and the dashboard can share a page with the .fa- scrollytellers.
+
+   Drupal rules kept here:
+   - nothing gets overflow:hidden on a wrapper (the map's own svg clips itself)
+   - the dashboard sizes to its content and to its container (max 1200px), never to the viewport
+   - Drupal's empty paragraphs are hidden (direct children of the root, and any empty <p>)
+   - the theme's heading and button styles win unless matched, so those few rules use !important
+   Body text is left to the theme (Merriweather); only UI, titles and the map set a font here. */
+
+.db-root {
+  --db-teal: #309ebe; /* the EU's colour: never for UI, only for the EU in charts */
+  --db-choke: #333333; /* chokepoints: near-black, so the cold colours are free for data */
+  --db-shock: #df3144; /* shockwaves (fuchsia2) */
+  --db-navy: #1d3956;
+  --db-neutral: #333333;
+  --db-ink: #1d1d1b;
+  --db-muted: #646363;
+  --db-light: #c6c6c6;
+  --db-land: #ececec;
+  --db-land-white: #ffffff;
+  --db-wash: #f9f9f9;
+  --db-dim: 0.33; /* dimmed items keep their own colour at this opacity */
+  --db-font: "PT Sans Narrow", "Arial Narrow", sans-serif;
+  --db-font-title: "PT Sans", Arial, sans-serif;
+  --db-map-h: 480px; /* the map beside the title block */
+  --db-map-h-wide: 520px; /* the full-width maps: introduction, data layers */
+
+  position: relative;
+  max-width: 1200px;
+  margin: 2rem auto;
+  color: var(--db-ink);
+}
+
+.db-root *,
+.db-root *::before,
+.db-root *::after {
+  box-sizing: border-box;
+}
+
+/* Drupal adds empty paragraphs around embedded markup */
+.db-root > p,
+.db-root p:empty {
+  display: none;
+}
+
+.db-root [hidden] {
+  display: none !important;
+}
+
+.db-root :focus-visible {
+  outline: 2px solid var(--db-navy);
+  outline-offset: 2px;
+}
+
+.db-error {
+  padding: 1rem;
+  border: 1px solid var(--db-light);
+  font-family: var(--db-font);
+  color: var(--db-muted);
+}
+
+/* ── chapter tabs and the strip under them ──────────────────────────────── */
+
+.db-bar {
+  position: relative;
+  padding: 0 0 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--db-light);
+}
+
+.db-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.db-root .db-tab {
+  min-height: 32px;
+  padding: 0 8px;
+  font: 700 0.9375rem/1 var(--db-font) !important;
+  color: var(--db-ink);
+  background: #fff;
+  border: 1px solid var(--db-light);
+  border-radius: 2px;
+  cursor: pointer;
+  text-transform: none;
+  box-shadow: none;
+}
+
+.db-root .db-tab:hover {
+  border-color: var(--db-neutral);
+}
+
+.db-root .db-tab[aria-selected="true"] {
+  background: var(--db-neutral);
+  border-color: var(--db-neutral);
+  color: #fff;
+}
+
+/* the chapter number: regular weight next to the bold name */
+.db-num {
+  font-weight: 400;
+}
+
+.db-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -2px 0 14px;
+}
+
+/* ── layout: a chapter page is a head (map beside the title block), then the text ──────
+   Nothing is sticky. The text column is 760px, centred. Sections run the full width of the
+   container, so a data-layer map inside one can too; everything else in them is held to 760px. */
+
+.db-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+  margin: 0 0 2.5rem;
+}
+
+.db-head--wide {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.db-head-map,
+.db-head-text {
+  min-width: 0;
+}
+
+.db-head--wide .db-map--head {
+  height: var(--db-map-h-wide);
+}
+
+.db-root .db-body > :not(.db-sec),
+.db-root .db-sec > :not(.db-mapfig) {
+  max-width: 760px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* previous and next arrows, level with the breadcrumb */
+.db-toprow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 0.875rem;
+}
+
+.db-toprow .db-crumbs {
+  margin-bottom: 0;
+}
+
+.db-arrows {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.db-root .db-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font: 400 1.375rem/1 var(--db-font) !important;
+  color: var(--db-ink);
+  background: #fff;
+  border: 1px solid var(--db-light);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.db-root button.db-arrow:hover {
+  border-color: var(--db-neutral);
+}
+
+.db-root .db-arrow--off {
+  color: var(--db-light);
+  cursor: default;
+}
+
+/* a region's chapters, beside its map */
+.db-chlist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 1rem 0 0.5rem;
+}
+
+.db-root .db-chrow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  font: 0.9375rem/1.35 var(--db-font) !important;
+  color: var(--db-ink);
+  background: #fff;
+  border: 1px solid var(--db-light);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.db-root .db-chrow:hover {
+  border-color: var(--db-neutral);
+}
+
+/* lit from its marker on the map (and the marker from the row): the thick black outline */
+.db-root .db-chrow.is-hl {
+  border-color: #000;
+  box-shadow: inset 0 0 0 1px #000;
+}
+
+.db-chrow svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.db-chrow b {
+  display: block;
+  font: 700 1rem/1.3 var(--db-font);
+}
+
+.db-chrow > span > span {
+  display: block;
+  color: var(--db-muted);
+  font-size: 0.875rem;
+}
+
+/* a data-layer map placed in the text by {{map:id}}: the full width of the container */
+.db-root .db-mapfig {
+  margin: 1.5rem 0;
+}
+
+.db-mapfig .db-fig-title {
+  margin-bottom: 8px;
+}
+
+.db-mapfig .db-map {
+  height: var(--db-map-h-wide);
+}
+
+/* a map that is not interactive has no way back to hide it */
+.db-root .db-mapfig .db-keyoff {
+  display: none;
+}
+
+.db-notes {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--db-light);
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 0.9375rem;
+}
+
+.db-notes p {
+  margin: 0 0 0.75rem;
+}
+
+.db-map {
+  position: relative;
+  height: var(--db-map-h);
+  border: 1px solid var(--db-light);
+  background: #fff;
+}
+
+/* ── map furniture ──────────────────────────────────────────────────────── */
+
+.db-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y; /* a vertical swipe still scrolls the page */
+  cursor: grab;
+}
+
+.db-svg.is-drag {
+  cursor: grabbing;
+}
+
+.db-svg--static {
+  cursor: default;
+}
+
+.db-ctl {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.db-layers {
+  top: 12px;
+  left: 12px;
+  flex-wrap: wrap;
+  max-width: calc(100% - 24px);
+}
+
+.db-zoom {
+  right: 12px;
+  bottom: 12px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.db-root .db-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  font: 700 0.9375rem/1 var(--db-font) !important;
+  color: var(--db-ink);
+  background: var(--db-wash);
+  border: 1px solid var(--db-neutral);
+  border-radius: 2px;
+  text-transform: none;
+}
+
+.db-root .db-pill[aria-pressed="false"] {
+  color: var(--db-muted);
+  background: #fff;
+  border-color: var(--db-light);
+}
+
+.db-root .db-pill[aria-pressed="false"] .db-sw {
+  opacity: 0.35;
+}
+
+.db-sw {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.db-sw-t {
+  font: 700 11px var(--db-font);
+  fill: var(--db-navy);
+}
+
+.db-root .db-zb {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font: 400 1.375rem/1 var(--db-font) !important;
+  color: var(--db-ink);
+  background: #fff;
+  border: 1px solid var(--db-light);
+  border-radius: 2px;
+}
+
+.db-root .db-zb:hover {
+  border-color: var(--db-neutral);
+}
+
+.db-tooltip {
+  position: absolute;
+  z-index: 5;
+  max-width: 180px;
+  padding: 0.4rem 0.55rem;
+  background: #fff;
+  border: 1px solid var(--db-light);
+  font: 0.9375rem/1.3 var(--db-font);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.db-hover,
+.db-hover-soft {
+  outline: 2px solid var(--db-ink);
+}
+
+/* ── the three world layers ─────────────────────────────────────────────── */
+
+.db-land {
+  fill: var(--db-land);
+  stroke: none;
+}
+
+.db-svg.is-raster .db-land {
+  fill: var(--db-land-white);
+}
+
+.db-bord,
+.db-coast {
+  fill: none;
+  stroke: var(--db-light);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.db-coast {
+  stroke-width: 0.8;
+}
+
+.db-bord--disp {
+  stroke-dasharray: 3 3; /* disputed borders, as GISCO flags them */
+}
+
+/* ── maritime claims and ship traffic (data layers drawn in the viewport group) ── */
+
+.db-raster {
+  image-rendering: auto;
+  pointer-events: none;
+}
+
+.db-cland {
+  fill-opacity: 0.35;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  cursor: default;
+}
+
+.db-ceez,
+.db-cnine {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.db-ceez {
+  stroke-width: 1.25;
+}
+
+.db-cnine {
+  stroke-width: 3.5;
+  stroke-linecap: butt;
+}
+
+/* the hover ring (hover.js) is drawn in map units and would grow with the zoom: keep it a few px */
+.db-svg .db-hover-layer path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* a wider invisible stroke, so a thin line is easy to point at */
+.db-chit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 10;
+  vector-effect: non-scaling-stroke;
+  pointer-events: stroke;
+}
+
+/* ── markers ────────────────────────────────────────────────────────────── */
+
+.db-mk {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.db-mk.is-dim,
+.db-wash.is-dim {
+  opacity: var(--db-dim);
+}
+
+.db-mk:focus,
+.db-mk:focus-visible {
+  outline: none;
+}
+
+.db-hit {
+  fill: transparent;
+}
+
+/* chokepoints: a gate that pinches the shipping lane */
+.db-wedge {
+  fill: var(--db-choke);
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  transition: transform 0.2s;
+}
+
+.db-ck.is-sel .db-wedge--a {
+  transform: translateY(3px);
+}
+
+.db-ck.is-sel .db-wedge--b {
+  transform: translateY(-3px);
+}
+
+.db-ck.is-sel .db-hit {
+  r: 17px;
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 3;
+}
+
+.db-ship {
+  fill: var(--db-ink);
+  display: none;
+}
+
+.db-ck.is-sel .db-ship {
+  display: inline;
+}
+
+.db-ck:focus-visible .db-hit {
+  stroke: var(--db-navy);
+  stroke-width: 2;
+}
+
+/* shockwave epicentres */
+.db-r2 {
+  fill: none;
+  stroke: var(--db-shock);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  opacity: 0.7;
+}
+
+.db-sk:hover .db-r2 {
+  stroke-width: 2.5;
+  opacity: 1;
+}
+
+.db-sk.is-sel .db-r2 {
+  stroke: #000;
+  stroke-width: 3;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+.db-sk:focus-visible .db-hit {
+  stroke: var(--db-navy);
+  stroke-width: 2;
+}
+
+.db-hit--ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+}
+
+/* the soft glow behind a shockwave: three slow breaths, then it rests */
+.db-wash {
+  pointer-events: none;
+  transition: opacity 0.25s;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.db-wash.is-pulse {
+  animation: db-breathe 3.5s ease-in-out infinite;
+}
+
+.db-svg.is-offscreen .db-wash {
+  animation-play-state: paused;
+}
+
+@keyframes db-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(2.3); /* 1.5 x the ring out to 5 x */
+  }
+}
+
+/* rings around a selected shockwave: still, not pulsing */
+.db-sw-ring {
+  fill: none;
+  stroke: var(--db-shock);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.db-sw-ring--1 {
+  opacity: 1;
+}
+
+.db-sw-ring--2 {
+  opacity: 0.6;
+}
+
+.db-sw-ring--3 {
+  opacity: 0.3;
+}
+
+/* labels for chokepoints and shockwaves: on when zoomed in, or when selected */
+.db-lb {
+  font: 700 12.5px var(--db-font);
+  fill: var(--db-ink);
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  display: none;
+}
+
+.db-svg.is-showlabels .db-lb,
+.db-mk.is-lit .db-lb,
+.db-mk.is-hl .db-lb,
+.db-mk.is-sel .db-lb {
+  display: inline;
+}
+
+/* dimmed places carry no label: faint text is too hard to read (the marker keeps its tooltip) */
+.db-root .db-mk.is-dim .db-lb {
+  visibility: hidden;
+}
+
+/* one place on the map: the pills have nothing to filter */
+.db-map.is-single .db-layers {
+  display: none;
+}
+
+/* places a shockwave reaches */
+.db-rn {
+  pointer-events: none;
+  animation: db-pop 0.5s ease-out both;
+}
+
+.db-rn-dot {
+  fill: var(--db-shock);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.db-rn-halo {
+  fill: none;
+  stroke: var(--db-shock);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.db-rn text {
+  font: 700 12px var(--db-font);
+  fill: var(--db-shock);
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.95);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+@keyframes db-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── the text next to the map ───────────────────────────────────────────── */
+
+.db-root .db-title {
+  margin: 0 0 1rem !important;
+  padding: 0 !important;
+  font-size: 1.875rem !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  color: var(--db-navy) !important;
+  text-transform: none !important;
+}
+
+.db-root .db-h3 {
+  margin: 0 0 0.25rem !important;
+  padding: 0 !important;
+  font-size: 1.375rem !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  color: var(--db-navy) !important;
+  text-transform: none !important;
+}
+
+.db-root .db-h3--sm {
+  font-size: 1.125rem !important;
+}
+
+.db-lede {
+  margin: 0 0 1.5rem;
+  font-size: 1.0625rem;
+}
+
+.db-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0.5rem;
+  font: 700 0.9375rem/1 var(--db-font);
+  color: var(--db-muted);
+}
+
+.db-kicker::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--kc, var(--db-muted));
+}
+
+.db-kicker--ck {
+  --kc: var(--db-choke);
+}
+
+.db-kicker--sk {
+  --kc: var(--db-shock);
+}
+
+.db-kicker--th,
+.db-kicker--tt {
+  --kc: var(--db-navy);
+}
+
+.db-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 0.875rem;
+  font: 700 0.9375rem var(--db-font);
+  color: var(--db-muted);
+}
+
+.db-root .db-crumb {
+  padding: 0;
+  font: 700 0.9375rem var(--db-font) !important;
+  color: var(--db-muted);
+  background: none;
+  border: 0;
+  text-transform: none;
+}
+
+.db-root .db-crumb:hover {
+  color: var(--db-ink);
+  text-decoration: underline;
+}
+
+.db-sec {
+  margin: 0 0 2.25rem;
+}
+
+.db-root .db-sec > .db-h3 {
+  padding-top: 1rem !important;
+  border-top: 1px solid var(--db-light);
+}
+
+.db-root .db-sec--ck > .db-h3 {
+  border-top-color: var(--db-choke);
+}
+
+.db-root .db-sec--sk > .db-h3 {
+  border-top-color: var(--db-shock);
+}
+
+.db-sec p {
+  margin: 0 0 1rem;
+}
+
+.db-root .db-q {
+  margin: 0 0 0.75rem;
+  font: italic 1rem/1.4 var(--db-font-title);
+  color: var(--db-muted);
+}
+
+.db-hint {
+  color: var(--db-muted);
+  font-size: 0.9375rem;
+}
+
+.db-note {
+  margin: 0.75rem 0 1.5rem;
+  font: 0.875rem/1.4 var(--db-font);
+  color: var(--db-muted);
+}
+
+.db-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--db-light);
+  font: 0.9375rem var(--db-font);
+  color: var(--db-muted);
+}
+
+/* at a glance */
+.db-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 0.5rem;
+}
+
+.db-card {
+  padding: 14px;
+  background: #fff;
+  border: 1px solid var(--db-light);
+  border-radius: 2px;
+}
+
+.db-card-tag {
+  display: block;
+  margin-bottom: 4px;
+  font: 700 0.875rem var(--db-font-title);
+  color: var(--db-muted);
+}
+
+.db-card-val {
+  font: 700 1.5rem/1.2 var(--db-font-title);
+  color: var(--db-navy);
+}
+
+.db-card-lb {
+  margin-top: 4px;
+  font: 0.875rem/1.4 var(--db-font);
+  color: var(--db-muted);
+}
+
+/* chapter chips (the strip under the tabs) */
+.db-root .db-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  font: 700 0.875rem var(--db-font) !important;
+  color: var(--db-ink);
+  background: #fff;
+  border: 1px solid var(--db-light);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.db-root .db-chip:hover {
+  border-color: var(--db-neutral);
+}
+
+.db-chip svg {
+  flex: none;
+}
+
+/* the open chapter: thick black outline */
+.db-root .db-chip[aria-pressed="true"] {
+  border-color: #000;
+  box-shadow: inset 0 0 0 1px #000;
+}
+
+/* previous and next chapter, at the end of the text */
+.db-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 1.5rem;
+}
+
+.db-root .db-navbtn {
+  max-width: 48%;
+  padding: 8px 12px;
+  text-align: left;
+  font-family: var(--db-font) !important;
+  color: var(--db-ink);
+  background: #fff;
+  border: 1px solid var(--db-light);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.db-root .db-navbtn:hover {
+  border-color: var(--db-neutral);
+}
+
+.db-navbtn--next {
+  margin-left: auto;
+  text-align: right !important;
+}
+
+.db-navlab {
+  display: block;
+  font: 0.875rem var(--db-font);
+  color: var(--db-muted);
+}
+
+.db-navbtn b {
+  font: 700 1rem/1.3 var(--db-font);
+}
+
+.db-prompts {
+  margin: 0 0 1rem;
+  padding: 10px 14px;
+  font: 0.9375rem/1.5 var(--db-font);
+  color: var(--db-muted);
+  background: var(--db-wash);
+}
+
+.db-prompts b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--db-ink);
+}
+
+.db-prompts ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* how a shockwave spreads */
+.db-spread {
+  margin: 0.125rem 0 0.375rem !important;
+  font: 700 1rem var(--db-font);
+  color: var(--db-ink);
+}
+
+/* Drupal decorates every li with its own dot (a ::before). Switch that off inside the dashboard,
+   then draw our own marker as a real element, which the theme does not touch. */
+.db-root li::before,
+.db-root li::after {
+  content: none !important;
+  display: none !important;
+}
+
+.db-root ul.db-chain {
+  margin: 0.25rem 0 0.875rem !important;
+  padding: 0 !important;
+  list-style: none !important;
+  background: none !important;
+}
+
+.db-root ul.db-chain > li {
+  position: relative;
+  margin: 0 !important;
+  padding: 0 0 0.625rem 26px !important;
+  list-style: none !important;
+  background: none !important;
+}
+
+/* first step filled, the rest empty: fuchsia2 */
+.db-root .db-chain .db-dot {
+  position: absolute !important;
+  left: 2px !important;
+  top: 0.45em !important;
+  display: block !important;
+  width: 10px !important;
+  height: 10px !important;
+  box-sizing: border-box !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  border: 2px solid var(--db-shock) !important;
+}
+
+.db-root .db-chain li:first-child .db-dot {
+  background: var(--db-shock) !important;
+}
+
+.db-root p.db-reach {
+  margin: 0 0 1rem !important;
+  font: 0.875rem/1.45 var(--db-font) !important;
+  color: var(--db-muted) !important;
+}
+
+/* ── patterns tab ───────────────────────────────────────────────────────── */
+
+/* ── phone ──────────────────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  .db-root {
+    --db-map-h: 340px;
+    --db-map-h-wide: 340px;
+  }
+
+  .db-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .db-root .db-title {
+    font-size: 1.75rem !important;
+  }
+
+  /* layer toggles of a map that is not static: smaller, so the three fit on one row */
+  .db-layers {
+    gap: 6px;
+  }
+
+  .db-root .db-pill {
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 0.8125rem !important;
+  }
+
+  .db-root .db-tab {
+    min-height: 36px;
+    padding: 0 8px;
+  }
+
+  .db-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db-wash,
+  .db-rn {
+    animation: none;
+  }
+
+  .db-mk,
+  .db-wedge,
+  .db-wash {
+    transition: none;
+  }
+}
+
+/* ── data layers on the map and inline charts ───────────────────────────── */
+
+/* the key under the map: what the symbols mean, the source, and the way back */
+.db-datakey {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 8px;
+  font-family: var(--db-font);
+  color: var(--db-ink);
+}
+
+.db-key-title {
+  margin-bottom: 2px;
+  font: 700 0.9375rem/1.2 var(--db-font);
+}
+
+.db-key-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.db-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.db-key-ramp {
+  gap: 8px;
+}
+
+.db-ramp {
+  display: inline-block;
+  width: 140px;
+  height: 10px;
+  border: 1px solid var(--db-light);
+}
+
+.db-key-src {
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  color: var(--db-muted);
+}
+
+.db-root .db-keyoff {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  font: 700 0.9375rem/1 var(--db-font) !important;
+  color: var(--db-ink);
+  background: var(--db-wash);
+  border: 1px solid var(--db-neutral);
+  border-radius: 2px;
+  text-transform: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.db-root .db-keyoff {
+  background: #fff;
+}
+
+.db-root .db-keyoff:hover {
+  background: #fff;
+}
+
+.db-root .db-keyoff:focus-visible {
+  outline: 2px solid var(--db-navy);
+  outline-offset: 2px;
+}
+
+.db-pt {
+  cursor: default;
+}
+
+.db-pt:focus-visible .db-hit {
+  stroke: var(--db-navy);
+  stroke-width: 2;
+}
+
+/* inline charts (bars.js): drawn at the width of the text column */
+.db-root .db-fig {
+  position: relative;
+  margin: 1.5rem 0;
+  padding: 0;
+  font-family: var(--db-font);
+  color: var(--db-ink);
+  text-align: left;
+}
+
+.db-fig-title {
+  font: 700 1.1875rem/1.15 var(--db-font);
+}
+
+.db-fig-sub {
+  margin: 2px 0 14px;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--db-muted);
+}
+
+.db-fig-plot svg {
+  display: block;
+  overflow: visible;
+}
+
+.db-root .db-fig-foot {
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 0.875rem;
+  font-style: normal;
+  color: var(--db-muted);
+}
+
+.db-fig-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 4px;
+}
+
+.db-fig-key:empty {
+  display: none;
+}
+
+.db-bar-lab {
+  font: 700 14px var(--db-font);
+  fill: var(--db-ink);
+}
+
+.db-bar-rk {
+  font-weight: 400;
+  fill: var(--db-muted);
+}
+
+.db-bar-val {
+  font: 14px var(--db-font);
+  fill: var(--db-ink);
+}
+
+.db-bar-na {
+  fill: var(--db-muted);
+}
+
+.db-bar-tick {
+  font: 13px var(--db-font);
+  fill: var(--db-muted);
+}
+
+.db-bar-grid line {
+  stroke: var(--db-light);
+  stroke-opacity: 0.6;
+  shape-rendering: crispEdges;
+}
+
+.db-bar-lab,
+.db-bar-val,
+.db-bar-tick {
+  user-select: none;
+}
+
+/* ── gas maps (types "gas_lng" and "gas_pipes"): bubbles and pipelines ───────────
+   Paste at the end of db.css (replace the earlier "gas layer" block if you pasted it).
+   Colours are set in gasLayer.js from theme.js. */
+
+.db-gb {
+  opacity: 0.5;
+  stroke-width: 1;
+}
+
+.db-gl,
+.db-gr {
+  fill: none;
+  vector-effect: non-scaling-stroke; /* widths are screen pixels, whatever the zoom */
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* a pipeline */
+.db-gl {
+  stroke-width: 2;
+}
+
+/* the rest of a pipeline's route: thin, dashed, light grey */
+.db-gr {
+  stroke: var(--db-light);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+/* the share of national imports under a pipeline bubble */
+.db-gt {
+  font: 700 12.5px var(--db-font);
+  fill: var(--db-ink);
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* size legend in the key */
+.db-key-t {
+  font: 12px var(--db-font);
+  fill: var(--db-muted);
+}
+
+.db-key-lead {
+  stroke: var(--db-muted);
+  stroke-width: 0.75;
+}

@@ -1,0 +1,100 @@
+{
+  "atl_ports": {
+    "type": "points",
+    "title": "Chinese-linked ports",
+    "file": "gs_12_chinese_ports.csv",
+    "lon": "lon",
+    "lat": "lat",
+    "label": "port",
+    "country": "country",
+    "status": "status",
+    "statuses": [
+      "Active",
+      "Completed",
+      "In progress",
+      "Cancelled",
+      "Inactive",
+      "Unclear"
+    ],
+    "source": "CSIS"
+  },
+  "atl_security": {
+    "type": "bubbles",
+    "title": "Security and defence ties with the EU",
+    "file": "gs_06_security_agreements.csv",
+    "lon": "lon",
+    "lat": "lat",
+    "label": "country",
+    "tip": "agreement_types",
+    "tipSplit": ";",
+    "size": {
+      "col": "n_agreement_types",
+      "r": {
+        "1": 5,
+        "2": 7,
+        "3": 9
+      },
+      "labels": {
+        "1": "1 type",
+        "2": "2 types",
+        "3": "3 types"
+      }
+    },
+    "note": "Only Atlantic and Caribbean littoral countries are shown.",
+    "pad": 0.12
+  },
+  "atl_trade": {
+    "type": "bubbles",
+    "title": "Trade agreements with the EU",
+    "file": "gs_05_trade_agreements.csv",
+    "lon": "lon",
+    "lat": "lat",
+    "label": "country",
+    "tip": "agreement",
+    "r": 4.5,
+    "keyLabel": "Country with an agreement",
+    "note": "Only Atlantic and Caribbean littoral countries are shown.",
+    "pad": 0.12
+  },
+  "indo_claims": {
+    "type": "claims",
+    "title": "Overlapping maritime claims",
+    "color": "mauve",
+    "files": {
+      "countries": "lb_02_claim_countries.geojson",
+      "eez": "lb_03_claims_eez.geojson",
+      "nineDash": "lb_01_claims_ninedash.geojson",
+      "colours": "lb_02_claimant_colours.csv"
+    },
+    "nineDashLabel": "China's nine-dash line",
+    "note": "Shaded land: the claimant. Lines: outer limits of exclusive economic zones. Overlaps between claims are not shown.",
+    "source": "",
+    "pad": 0.04,
+    "view": { "lon": [100, 128], "lat": [-1, 26] }
+  },
+  "indo_density": {
+    "type": "raster",
+    "title": "Ship traffic",
+    "color": "teal2",
+    "file": "lb_04_shipdensity.json",
+    "note": "Linear scale, capped at the 99th percentile of cells.",
+    "pad": -0.5,
+    "view": { "lon": [98, 128], "lat": [-8, 26] }
+  },
+  "gas_lng": {
+    "type": "gas_lng",
+    "title": "US LNG imports by EU member state",
+    "file": "ch_02_us_lng.csv",
+    "view": { "lon": [-12, 32], "lat": [34, 66] },
+    "pad": 0.04,
+    "source": "Source: EUISS"
+  },
+  "gas_pipes": {
+    "type": "gas_pipes",
+    "title": "Pipeline gas to and from the EU",
+    "file": "ch_03_pipelines_bubbles.csv",
+    "lines": "ch_03_pipelines_map.geojson",
+    "view": { "lon": [-10, 30], "lat": [31, 45] },
+    "pad": 0.04,
+    "source": "Sources: EUISS; Global Energy Monitor (pipeline routes)"
+  }}

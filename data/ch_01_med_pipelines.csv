@@ -1,0 +1,7 @@
+pipeline,start_lat,start_lon,end_lat,end_lon,eu_member_state,national_import_share_pct,inflow_bcm,outflow_bcm
+Medgaz,35.3,-1.38,36.84,-2.46,Spain,28.8,9.74,0
+Maghreb-Europe (GME),35.78,-5.8,36.13,-5.84,Spain,0,0,10.375
+Transmed / TMPC,37.05,11.02,37.65,12.59,Italy,33,20.09,0
+Greenstream,32.86,12.25,37.07,14.25,Italy,1.6,0.96,0
+TAP (Adriatic segment),40.75,19.4,40.3,18.4,Italy,16.4,10,0
+TAP (Greek offtake),40.95,26.32,40.73,22.77,Greece,1.01,15.5,0
